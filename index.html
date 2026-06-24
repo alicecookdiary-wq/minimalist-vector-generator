@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日系極簡向量圖生成器</title>
+    <style>
+        /* 頂級日系極簡與當代科技微光視覺 - 應用 */
+        :root {
+            --bg-color: #FAF8F5;       /* 純淨奶油白 */
+            --grid-color: rgba(223, 213, 201, 0.25); /* 浮空網格線條 */
+            --card-bg: rgba(255, 255, 255, 0.85);    /* 霧面微透白 */
+            --text-main: #4A443F;      /* 沉穩焙茶色 */
+            --text-sub: #A39990;       /* 質樸木質灰 */
+            --border-color: #EFEAE4;   /* 極細線條 */
+            --accent-glow: #C5B4A5;    /* 燕麥微光 */
+            --btn-active: #8E7F73;     /* 摩卡深色 */
+            --shadow-sm: 0 4px 20px rgba(74, 68, 63, 0.02);
+            --shadow-md: 0 8px 30px rgba(197, 180, 165, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            /* 應用浮空網格線條作為背景圖案 */
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px); /* 霧面微透 */
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 15px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: white;
+            color: var(--text-main);
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 0 3px rgba(197, 180, 165, 0.1);
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            letter-spacing: 0.5px;
+        }
+
+        #generateBtn {
+            background-color: var(--text-main); /* 使用焙茶色作為主按鈕 */
+            color: var(--bg-color);
+        }
+
+        #generateBtn:hover {
+            background-color: var(--btn-active); /* 懸停變為摩卡深色 */
+        }
+
+        #generateBtn:active {
+            transform: translateY(1px);
+        }
+
+        #generateBtn:disabled {
+            background-color: var(--text-sub);
+            cursor: not-allowed;
+        }
+
+        .result-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            min-height: 300px;
+            justify-content: center;
+        }
+
+        .image-preview-container {
+            width: 100%;
+            max-width: 512px;
+            aspect-ratio: 1 / 1;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background-color: #fcfbf9; /* 更淺的內部底色 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+
+        #resultImage {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+
+        .placeholder-text {
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+
+        .loader {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--accent-glow); /* 使用燕麥微光作為加載色 */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #downloadBtn {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            display: none; /* 初始隱藏 */
+        }
+
+        #downloadBtn:hover {
+            background-color: var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>日系極簡向量圖生成</h1>
+        <p class="subtitle">輸入物品名稱，自動生成專屬風格向量插圖</p>
+
+        <div class="input-group">
+            <input type="text" id="itemName" placeholder="例如：風扇、智能手錶、多肉植物...">
+            <button id="generateBtn" onclick="generateVectorImage()">生成圖片</button>
+        </div>
+
+        <div class="result-area">
+            <div class="image-preview-container">
+                <img id="resultImage" alt="生成的向量圖 preview">
+                <div class="loader" id="loader"></div>
+                <p class="placeholder-text" id="placeholderText">生成的圖片將顯示在這裡</p>
+            </div>
+            <button id="downloadBtn" onclick="downloadImage()">下載圖片</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/generate-vector"; // 後端服務地址
+
+        const itemNameInput = document.getElementById('itemName');
+        const generateBtn = document.getElementById('generateBtn');
+        const resultImage = document.getElementById('resultImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const loader = document.getElementById('loader');
+        const placeholderText = document.getElementById('placeholderText');
+
+        async function generateVectorImage() {
+            const itemName = itemNameInput.value.trim();
+            if (!itemName) {
+                alert("請輸入物品名稱。");
+                return;
+            }
+
+            // UI 狀態更新：開始加載
+            generateBtn.disabled = true;
+            generateBtn.innerText = "生成中...";
+            placeholderText.style.display = 'none';
+            resultImage.style.display = 'none';
+            downloadBtn.style.display = 'none';
+            loader.style.display = 'block';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ item: itemName }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API 請求失敗: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const imageUrl = data.image_url;
+
+                // UI 狀態更新：加載完成，顯示圖片
+                resultImage.src = imageUrl;
+                resultImage.style.display = 'block';
+                downloadBtn.style.display = 'inline-block'; // 顯示下載按鈕
+
+            } catch (error) {
+                console.error("Error:", error);
+                alert("生成圖片時發生錯誤。請檢查後端服務是否啟動及 API Key 是否正確。");
+                placeholderText.style.display = 'block';
+                placeholderText.innerText = "生成失敗";
+            } finally {
+                // 回復按鈕狀態
+                loader.style.display = 'none';
+                generateBtn.disabled = false;
+                generateBtn.innerText = "生成圖片";
+            }
+        }
+
+        function downloadImage() {
+            if (!resultImage.src) return;
+
+            // DALL-E 3 生成的 URL 可能有跨域限制，
+            // 這裡使用在新分頁打開，讓用戶右鍵另存，這最穩定的方法。
+            // 若要實現直接下載，需要後端配合將圖片轉為 Base64 或 Proxy 下載。
+            window.open(resultImage.src, '_blank');
+        }
+    </script>
+</body>
+</html>
